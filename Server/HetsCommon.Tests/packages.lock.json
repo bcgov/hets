@@ -1324,7 +1324,7 @@
         "type": "Project",
         "dependencies": {
           "AspNetCore.HealthChecks.NpgSql": "[8.0.2, )",
-          "AutoMapper": "[16.2.0, )",
+          "AutoMapper": "[16.3.0, )",
           "Hangfire.AspNetCore": "[1.8.25, )",
           "Hangfire.Core": "[1.8.25, )",
           "Hangfire.PostgreSql": "[1.21.1, )",
@@ -1358,7 +1358,7 @@
       "hetsdata": {
         "type": "Project",
         "dependencies": {
-          "AutoMapper": "[16.2.0, )",
+          "AutoMapper": "[16.3.0, )",
           "Hangfire.Console": "[1.4.3, )",
           "Hangfire.Core": "[1.8.25, )",
           "HetsCommon": "[1.9.3, )",
@@ -1388,9 +1388,9 @@
       },
       "AutoMapper": {
         "type": "CentralTransitive",
-        "requested": "[16.2.0, )",
-        "resolved": "16.2.0",
-        "contentHash": "PE8HgPc5BZJnAFwjvDTE72gWL6YrYib+V7+vxtLXDYz0CH/fFgbVcwLUC9UHk5ALwspZ6Vbmoo6PHvseIk/0ZA==",
+        "requested": "[16.3.0, )",
+        "resolved": "16.3.0",
+        "contentHash": "wFTqA37e1I4AOEhTTYlxrqDE8BQ4OB3dqhlv2KwYmHv+a4tn7R1JW2n2bzXb8eTBhWVBSl7iTZ0VxEt0a57D4w==",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "10.0.0",
           "Microsoft.Extensions.Options": "10.0.0",
