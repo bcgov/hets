@@ -122,11 +122,12 @@
       },
       "Npgsql": {
         "type": "Direct",
-        "requested": "[8.0.9, )",
-        "resolved": "8.0.9",
-        "contentHash": "H7O9NrvSO+BaojUOK59YmSOi7+RabnBoNPw1F7NgtZhw5uBeAA3bCjTH2VjgacUVHe8K1asPyj/a/mnhJ/e1yA==",
+        "requested": "[10.0.4, )",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
         "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "8.0.0"
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.0",
+          "System.Diagnostics.DiagnosticSource": "9.0.11"
         }
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL": {
@@ -1628,6 +1629,7 @@
           "HetsCommon": "[1.9.3, )",
           "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "[8.0.32, )",
           "Microsoft.EntityFrameworkCore": "[8.0.32, )",
+          "Npgsql": "[10.0.4, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[8.0.11, )",
           "System.Net.Http": "[4.3.4, )",
           "System.Text.RegularExpressions": "[4.3.1, )"
@@ -1637,7 +1639,8 @@
         "type": "Project",
         "dependencies": {
           "DocumentFormat.OpenXml": "[3.5.1, )",
-          "HetsData": "[1.9.3, )"
+          "HetsData": "[1.9.3, )",
+          "Npgsql": "[10.0.4, )"
         }
       },
       "DocumentFormat.OpenXml": {

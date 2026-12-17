@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="Npgsql" VersionOverride="10.0.4" />
   </ItemGroup>
 
   <ItemGroup>
