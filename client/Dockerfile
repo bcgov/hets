@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build && node scripts/build-info.mjs
 
-FROM nginx:1.30.6-alpine@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949 AS runtime
+FROM nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7 AS runtime
 ARG SOURCE_REVISION=unknown
 ENV OPENSHIFT_BUILD_COMMIT=${SOURCE_REVISION}
 RUN apk add --no-cache jq \
