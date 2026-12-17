@@ -48,6 +48,7 @@ export default function uiReducer(state = DEFAULT_STATE, action) {
       return {
         ...state,
         requests: { ...state.requests, error: action.error },
+        appError: null,
         showErrorDialog: true,
       };
 
@@ -140,7 +141,7 @@ export default function uiReducer(state = DEFAULT_STATE, action) {
       return { ...state, appError: { ...action }, showErrorDialog: true };
 
     case Action.CLOSE_ERROR_DIALOG:
-      return { ...state, showErrorDialog: false };
+      return { ...state, appError: null, showErrorDialog: false };
     default:
       return state;
   }

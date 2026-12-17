@@ -3,6 +3,12 @@
     Layout = "~/Views/Reports/_Layout.cshtml";
     ViewData["Title"] = "Status Letters";
 }
+@section Styles {
+    <style>
+        .letter + .letter { break-before: page; }
+        .blank-page { height: 1px; }
+    </style>
+}
 @if (Model?.Owners == null || Model.Owners.Count == 0)
 {
     <p>No owners match the selected filters.</p>
@@ -11,9 +17,11 @@ else
 {
     foreach (var owner in Model.Owners)
     {
-        foreach (var equipmentPage in new[] { false, true })
+        @* printReport.js splits long equipment tables and pads each letter to an even page count for duplex printing *@
+        <article class="letter">
+        @foreach (var equipmentPage in new[] { false, true })
         {
-            <section>
+            <section class="@(equipmentPage ? "equipment" : null)">
                 <img src="/images/gov/ministry-print.png" width="160" alt="Ministry of Transportation and Transit">
                 <h1>Owner's Equipment Re-registration</h1>
                 <p>@Model.DistrictAddress<br>@Model.DistrictContact</p>
@@ -58,5 +66,6 @@ else
                 <p class="signature">Print Name: _________________________ &nbsp; Signature: _________________________</p>
             </section>
         }
+        </article>
     }
 }

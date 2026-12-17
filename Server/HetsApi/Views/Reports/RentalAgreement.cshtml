@@ -33,7 +33,7 @@
             }
             @foreach (var condition in Model.RentalAgreementConditions ?? new())
             {
-                <tr><td colspan="3">@(string.IsNullOrEmpty(condition.Comment) ? condition.ConditionName : condition.Comment)</td></tr>
+                <tr><td colspan="3" class="lines">@(string.IsNullOrEmpty(condition.Comment) ? condition.ConditionName : condition.Comment)</td></tr>
             }
             @foreach (var rate in (Model.RentalAgreementRatesOvertime ?? new()).OrderByDescending(r => r.Comment))
             {

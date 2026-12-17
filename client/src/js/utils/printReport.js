@@ -1,5 +1,6 @@
-import { showErrorDialog } from '../actions';
-import { buildApiPath, request } from './http';
+import { showErrorDialog, unhandledApiError } from '../actions';
+import { HttpError, buildApiPath, request, toApiError } from './http';
+import { PRINT_WIDTH_PX, fitText, padLettersForDuplex } from './printLayout';
 
 // Keep the current HETS screen and its filters in place while printing the report.
 export const printReport = (path, { query, body } = {}) => async (dispatch) => {
@@ -18,7 +19,9 @@ export const printReport = (path, { query, body } = {}) => async (dispatch) => {
     frame = document.createElement('iframe');
     frame.title = 'Printable report';
     frame.tabIndex = -1;
-    frame.style.cssText = 'position:fixed; width:0; height:0; border:0;';
+    // Lay the report out at the printable page width so printLayout can measure it.
+    frame.style.cssText = `position:fixed; left:-${2 * PRINT_WIDTH_PX}px; width:${PRINT_WIDTH_PX}px; height:0; border:0;`;
+    frame.setAttribute('scrolling', 'no');
     frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
     await new Promise((resolve, reject) => {
       frame.onload = resolve;
@@ -26,6 +29,12 @@ export const printReport = (path, { query, body } = {}) => async (dispatch) => {
       frame.srcdoc = response.responseText;
       document.body.appendChild(frame);
     });
+
+    const overflowing = fitText(frame.contentDocument);
+    if (overflowing.length > 0) {
+      throw new Error(`These addresses are too long to fit on a label: ${overflowing.join(', ')}. Shorten them and try again.`);
+    }
+    padLettersForDuplex(frame.contentDocument);
 
     const reportWindow = frame.contentWindow;
     // Browsers use the top-level page title for the suggested PDF filename.
@@ -46,6 +55,7 @@ export const printReport = (path, { query, body } = {}) => async (dispatch) => {
     }
   } catch (error) {
     frame?.remove();
-    dispatch(showErrorDialog(error));
+    // HTTP failures go through the API error dialog, which handles expired sessions.
+    dispatch(error instanceof HttpError ? unhandledApiError(toApiError(error)) : showErrorDialog(error));
   }
 };
