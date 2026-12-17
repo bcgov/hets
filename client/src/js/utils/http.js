@@ -180,6 +180,33 @@ export const request = (path, options) => async (dispatch) => {
   });
 }
 
+// Converts a failed HTTP response into an ApiError, reading the server's error payload when it is JSON.
+export const toApiError = (err) => {
+  const errMsg = `API ${err.method} ${err.path} failed (${err.status})`;
+  let json = null;
+  let errorCode = null;
+  let errorDescription = null;
+  try {
+    // Example error payload from server:
+    // {
+    //   "responseStatus": "ERROR",
+    //   "data": null,
+    //   "error": {
+    //     "error": "HETS-01",
+    //     "description": "Record not found"
+    //   }
+    // }
+
+    json = JSON.parse(err.body);
+    errorCode = json.error.error;
+    errorDescription = json.error.description;
+  } catch {
+    /* not json */
+  }
+
+  return new ApiError(errMsg, err.method, err.path, err.status, errorCode, errorDescription, json);
+};
+
 export const jsonRequest = (path, options) => async (dispatch) => {
   let jsonHeaders = {
     Accept: 'application/json',
@@ -206,29 +233,7 @@ export const jsonRequest = (path, options) => async (dispatch) => {
     return xhr.responseText ? JSON.parse(xhr.responseText) : null;
   } catch (err) {
     if (err instanceof HttpError) {
-      const errMsg = `API ${err.method} ${err.path} failed (${err.status})`;
-      let json = null;
-      let errorCode = null;
-      let errorDescription = null;
-      try {
-        // Example error payload from server:
-        // {
-        //   "responseStatus": "ERROR",
-        //   "data": null,
-        //   "error": {
-        //     "error": "HETS-01",
-        //     "description": "Record not found"
-        //   }
-        // }
-
-        json = JSON.parse(err.body);
-        errorCode = json.error.error;
-        errorDescription = json.error.description;
-      } catch (err) {
-        /* not json */
-      }
-
-      throw new ApiError(errMsg, err.method, err.path, err.status, errorCode, errorDescription, json);
+      throw toApiError(err);
     } else {
       throw err;
     }
