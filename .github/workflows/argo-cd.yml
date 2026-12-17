@@ -64,7 +64,7 @@ jobs:
             echo 'Configure GITOPS_REPO_DEPLOY_KEY (repository-scoped write deploy key) or GITOPS_REPO_PAT for bcgov-c/tenant-gitops-e0cee6.' >&2
             exit 1
           fi
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: '1.27.x'
