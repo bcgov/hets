@@ -101,11 +101,11 @@
       },
       "Microsoft.EntityFrameworkCore.Tools": {
         "type": "Direct",
-        "requested": "[8.0.32, )",
-        "resolved": "8.0.32",
-        "contentHash": "Oga2eQ+QdxPhfNAsr9GEvx1N1J9b8VKypNEvEfu9BIglOuGCz+pOPfXnk9nKzKpqJGeenkImGOJUktJP8TYVGA==",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "07k4raj5Q42xww9KnA0z+fIDbDGRTM6K4KbkXDblLLpsDvSr4+wB0L0RteRRhRXIdc3fOILf4eVr+PKGLqmmDw==",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Design": "8.0.32"
+          "Microsoft.EntityFrameworkCore.Design": "8.0.26"
         }
       },
       "Microsoft.Extensions.Diagnostics.HealthChecks": {
