@@ -1123,7 +1123,7 @@
       },
       "Npgsql": {
         "type": "CentralTransitive",
-        "requested": "[8.0.9, )",
+        "requested": "[10.0.3, )",
         "resolved": "8.0.6",
         "contentHash": "KaS6CY5kY2Sd0P00MSeFcOI3t2DiQ4UWG8AuRpVOUeDWITOKfoEEG91DP3cmT6aerixPkjwKgXxnpDxIkDpO6g==",
         "dependencies": {
