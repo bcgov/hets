@@ -13,7 +13,7 @@ COPY . .
 RUN dotnet publish HetsApi/HetsApi.csproj --configuration Release \
     --no-restore --output /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:ea721098d6ea2894ff9bd8387821a1659d4765d6c014b8d648bb1da16f016f5a AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:5cc5fe85eb117efd296c76547c44d24ff2aea1e90000a881f0a1c15748efda60 AS runtime
 ARG SOURCE_REVISION=unknown
 WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:8080
