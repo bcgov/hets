@@ -1,0 +1,27 @@
+@model System.Collections.Generic.List<HetsData.Entities.HetOwner>
+@{
+    Layout = "~/Views/Reports/_Layout.cshtml";
+    ViewData["Title"] = "Mailing Labels";
+}
+@section Styles {
+    <style>
+        @@page { size: letter; margin: .5in 0 0 .158in; }
+        .sheet { display: grid; grid-template-columns: repeat(2, 4in); grid-auto-rows: 2in; }
+        .label { align-self: center; padding: 0 .15in 0 .27cm; font-size: 13pt; overflow-wrap: anywhere; }
+        .label:nth-child(even) { padding-left: .75cm; }
+    </style>
+}
+@foreach (var sheet in Model.Chunk(10))
+{
+    <section class="sheet">
+        @foreach (var owner in sheet)
+        {
+            <div class="label">
+                @owner.OrganizationName<br>
+                @owner.Address1<br>
+                @if (!string.IsNullOrWhiteSpace(owner.Address2)) { <span>@owner.Address2, </span> }
+                @owner.City, @owner.Province @owner.PostalCode
+            </div>
+        }
+    </section>
+}

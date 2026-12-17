@@ -1,0 +1,62 @@
+@model HetsData.Helpers.OwnerVerificationReportModel
+@{
+    Layout = "~/Views/Reports/_Layout.cshtml";
+    ViewData["Title"] = "Status Letters";
+}
+@if (Model?.Owners == null || Model.Owners.Count == 0)
+{
+    <p>No owners match the selected filters.</p>
+}
+else
+{
+    foreach (var owner in Model.Owners)
+    {
+        foreach (var equipmentPage in new[] { false, true })
+        {
+            <section>
+                <img src="/images/gov/ministry-print.png" width="160" alt="Ministry of Transportation and Transit">
+                <h1>Owner's Equipment Re-registration</h1>
+                <p>@Model.DistrictAddress<br>@Model.DistrictContact</p>
+                <p>ORCS: @owner.Classification<br>Date: @Model.ReportDate<br>Owner Code: @owner.OwnerCode<br>@owner.SharedKeyHeader @owner.SharedKey</p>
+                <p><strong>@owner.OrganizationName</strong><br>
+                    @if (!string.IsNullOrWhiteSpace(owner.DoingBusinessAs)) { <span>Doing Business As: @owner.DoingBusinessAs<br></span> }
+                    @owner.Address1<br>@owner.Address2
+                </p>
+                <p>
+                    @if (!string.IsNullOrEmpty(owner.PrimaryContact?.WorkPhoneNumber)) { <span>Phone: @owner.PrimaryContact.WorkPhoneNumber<br></span> }
+                    @if (!string.IsNullOrEmpty(owner.PrimaryContact?.MobilePhoneNumber)) { <span>Cell: @owner.PrimaryContact.MobilePhoneNumber<br></span> }
+                    @if (!string.IsNullOrEmpty(owner.PrimaryContact?.FaxPhoneNumber)) { <span>Fax: @owner.PrimaryContact.FaxPhoneNumber<br></span> }
+                    @owner.PrimaryContact?.EmailAddress
+                </p>
+                @if (equipmentPage)
+                {
+                    <table>
+                        <thead><tr><th>Still own / Re-register?</th><th>Local Area</th><th>Equipment ID</th><th>Equipment Type</th>
+                            <th>Year/Make/Model/Serial Number/Size</th><th>Attachments</th><th>Owner Comments (sold, retired, etc.)</th></tr></thead>
+                        <tbody>
+                        @foreach (var unit in owner.Equipment)
+                        {
+                            <tr><td>Yes &nbsp; No</td><td>@unit.LocalArea?.Name</td><td>@unit.EquipmentCode</td>
+                                <td>@unit.DistrictEquipmentType?.DistrictEquipmentName</td>
+                                <td>@unit.Year / @unit.Make / @unit.Model / @unit.SerialNumber / @unit.Size</td>
+                                <td>@string.Join(" / ", unit.EquipmentAttachments.Select(a => a.Description))</td><td></td></tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <h2>Please take note of the following instructions:</h2>
+                    <ol>
+                        <li>Please indicate if you still own and wish to re-register each piece of equipment for the upcoming fiscal year by circling Yes or No on the list.</li>
+                        <li>If there are any changes or additions in the above owner information, address, office phone number, fax number, mobile number or email address, please indicate on this document in the top left- and right-hand corners.</li>
+                        <li>If you wish to register any new equipment or replace existing equipment with newer models, you are required to fill out a Hired Equipment Registration Form and provide Proof of Ownership. For registration forms please go online to the following web-site www.gov.bc.ca/hiredequipment or contact your local Ministry of Transportation and Transit Hired Equipment Clerk. Contact information is located at the top of this document.</li>
+                        <li>Once you have completed all the above, please email, mail, fax or drop off this document and other relevant documentation to your local Ministry of Transportation and Transit office. Contact information is located at the top of this document.</li>
+                        <li>For more information regarding the Ministry of Transportation and Transit’s Hired Equipment Program, please go online to the following web-site www.gov.bc.ca/hiredequipment.</li>
+                    </ol>
+                }
+                <p class="signature">Print Name: _________________________ &nbsp; Signature: _________________________</p>
+            </section>
+        }
+    }
+}
