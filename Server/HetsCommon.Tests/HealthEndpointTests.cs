@@ -48,7 +48,7 @@ public class HealthEndpointTests
         {
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             await using var app = await StartAsync(services => services.AddHetsHealthChecks(
-                $"Host=127.0.0.1;Port={port};Database=x;Username=x;Password=x;Timeout=600;CommandTimeout=0;"));
+                $"Host=127.0.0.1;Port={port};Database=x;Username=x;Password=x;Timeout=600;CommandTimeout=0;", "https://sso.invalid"));
 
             var requests = await Task.WhenAll(
                 GetAsync(app, "/health/live"),

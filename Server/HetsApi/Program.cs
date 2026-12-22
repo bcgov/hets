@@ -177,7 +177,7 @@ try
         });
     });
 
-    builder.Services.AddHetsHealthChecks(connectionString);
+    builder.Services.AddHetsHealthChecks(connectionString, builder.Configuration["JWT:Authority"]);
 
     var app = builder.Build();
 
