@@ -10,10 +10,9 @@ using HetsData.Entities;
 using HetsData.Hangfire;
 using HetsData.Repositories;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Logging;
+using HetsApi.HealthChecks;
 using HetsApi.Middlewares;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -23,9 +22,7 @@ using HetsApi.Authorization;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.OpenApi;
-using System.Net.Mime;
 using System.Text.Json;
-using System.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -180,11 +177,7 @@ try
         });
     });
 
-    builder.Services.AddHealthChecks().AddNpgSql(
-        connectionString,
-        name: "HETS-DB-Check",
-        failureStatus: HealthStatus.Degraded,
-        tags: new string[] { "postgresql", "db" });
+    builder.Services.AddHetsHealthChecks(connectionString);
 
     var app = builder.Build();
 
@@ -196,27 +189,7 @@ try
 
     app.UseMiddleware<ExceptionMiddleware>();
 
-    var healthCheckOptions = new HealthCheckOptions
-    {
-        ResponseWriter = async (c, r) =>
-        {
-            c.Response.ContentType = MediaTypeNames.Application.Json;
-            var result = JsonSerializer.Serialize(
-               new
-               {
-                   checks = r.Entries.Select(e =>
-                      new
-                      {
-                          description = e.Key,
-                          status = e.Value.Status.ToString(),
-                          tags = e.Value.Tags,
-                          responseTime = e.Value.Duration.TotalMilliseconds
-                      }),
-                   totalResponseTime = r.TotalDuration.TotalMilliseconds
-               });
-            await c.Response.WriteAsync(result);
-        }
-    };
+    app.UseHetsHealthChecks();
 
     app.UseSwagger();
     string swaggerApi = builder.Configuration.GetSection("Constants:SwaggerApiUrl").Value;
@@ -232,21 +205,6 @@ try
     app.UseSerilogUi();
     app.MapControllers();
     app.UseHangfireDashboard();
-
-
-    app.MapHealthChecks("/healthz", new HealthCheckOptions
-    {
-        ResponseWriter = async (context, report) =>
-        {
-            context.Response.ContentType = "application/json";
-            var result = JsonSerializer.Serialize(new
-            {
-                status = report.Status.ToString(),
-                checks = report.Entries.Select(e => new { key = e.Key, status = e.Value.Status.ToString() })
-            });
-            await context.Response.WriteAsync(result);
-        }
-    });
 
     app.Run();
 }
