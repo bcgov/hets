@@ -53,7 +53,8 @@ try
         .ReadFrom.Configuration(builder.Configuration)
         .CreateLogger();
 
-    IdentityModelEventSource.ShowPII = true;
+    // log personal details from tokens only on a developer machine or in dev
+    IdentityModelEventSource.ShowPII = builder.Environment.IsDevelopment();
     string connectionString = GetConnectionString(builder.Configuration);
 
     // add http context accessor
