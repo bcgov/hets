@@ -4,11 +4,15 @@ using System.Net.Http;
 using System.Net.Mime;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Hangfire;
+using Hangfire.PostgreSql;
+using Hangfire.PostgreSql.Factories;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Npgsql;
 
 namespace HetsApi.HealthChecks
 {
@@ -21,14 +25,32 @@ namespace HetsApi.HealthChecks
 
             services.AddSingleton<ComponentHealthReporter>();
 
+            // Hangfire's own storage waits 600 seconds to connect and forever for a query. These limits stop abandoned checks from
+            // piling up. The database has to enforce the query limit, because Hangfire overrides CommandTimeout; the keepalive ends
+            // a query when the connection is lost. Created on first use, so an unreachable database doesn't stop the API from starting.
+            var jobStorage = new Lazy<JobStorage>(() =>
+            {
+                var limits = new NpgsqlConnectionStringBuilder(connectionString)
+                {
+                    Timeout = 10,
+                    Options = "-c statement_timeout=10000",
+                    TcpKeepAlive = true,
+                    TcpKeepAliveTime = 10,
+                    TcpKeepAliveInterval = 5
+                };
+                var options = new PostgreSqlStorageOptions { PrepareSchemaIfNecessary = false };
+                return new PostgreSqlStorage(new NpgsqlConnectionFactory(limits.ConnectionString, options), options);
+            });
+
             services.AddHealthChecks()
                 .AddTypeActivatedCheck<DatabaseHealthCheck>("database", HealthStatus.Unhealthy,
                     new[] { HealthCheckDefaults.Ready, HealthCheckDefaults.Component, HealthCheckDefaults.Critical },
                     HealthCheckDefaults.Timeout, connectionString)
                 .AddTypeActivatedCheck<SignInHealthCheck>("sign-in", HealthStatus.Unhealthy,
                     new[] { HealthCheckDefaults.Component, HealthCheckDefaults.Critical }, HealthCheckDefaults.ComponentTimeout, authority ?? "")
-                .AddCheck<BackgroundJobsHealthCheck>("background-jobs", HealthStatus.Unhealthy,
-                    new[] { HealthCheckDefaults.Component }, HealthCheckDefaults.ComponentTimeout);
+                .Add(new HealthCheckRegistration("background-jobs",
+                    _ => new BackgroundJobsHealthCheck(() => jobStorage.Value, TimeProvider.System),
+                    HealthStatus.Unhealthy, new[] { HealthCheckDefaults.Component }, HealthCheckDefaults.ComponentTimeout));
         }
 
         /// <summary>

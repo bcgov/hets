@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Hangfire;
 using Hangfire.Storage.Monitoring;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace HetsApi.HealthChecks
@@ -27,12 +26,12 @@ namespace HetsApi.HealthChecks
 
         private const int JobsToRead = 100;
 
-        private readonly IServiceProvider _services;
+        private readonly Func<JobStorage> _getStorage;
         private readonly TimeProvider _timeProvider;
 
-        public BackgroundJobsHealthCheck(IServiceProvider services, TimeProvider timeProvider)
+        public BackgroundJobsHealthCheck(Func<JobStorage> getStorage, TimeProvider timeProvider)
         {
-            _services = services;
+            _getStorage = getStorage;
             _timeProvider = timeProvider;
         }
 
@@ -45,7 +44,7 @@ namespace HetsApi.HealthChecks
 
         private HealthCheckResult Check()
         {
-            var monitoring = _services.GetRequiredService<JobStorage>().GetMonitoringApi();
+            var monitoring = _getStorage().GetMonitoringApi();
 
             return Evaluate(
                 monitoring.Servers().Select(x => x.Heartbeat),
