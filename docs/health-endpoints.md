@@ -13,7 +13,7 @@ The client exposes `/health/ready` and `/health/components` publicly, for exampl
 
 ## Components
 
-`/health/components` returns `operational`, `degraded` or `outage` for each component. Results are cached for 30 seconds.
+`/health/components` returns `operational`, `degraded` or `outage` for each component. The checks run once a minute.
 
 ```json
 {
@@ -38,3 +38,19 @@ stops early because of missing data counts as a success, because the job doesn't
 
 The overall status is `outage` when a critical component is out, and `degraded` when any other component has a problem.
 A monitor must read `status` in the body, and treat an error or no response as an outage.
+
+## Metrics
+
+The API serves Prometheus metrics at `/metrics` on port 9464, which has no public route. Set `Metrics__Port` to change it.
+
+| Metric | Meaning |
+| --- | --- |
+| `app_dependency_status{app,dependency,critical}` | 1 is working, 0.5 is partly working, 0 is failing |
+| `app_dependency_check_duration_seconds{app,dependency}` | How long the last check took |
+| `app_dependency_last_check_timestamp_seconds{app}` | When the checks last ran. If it stops moving, the statuses are out of date |
+| `app_sign_in_failures_total{app,reason}` | Requests the API rejected because of the sign-in: `expired_token`, `invalid_token`, `unknown_user`, or `error` when the API couldn't check it |
+| `http_requests_received_total`, `http_request_duration_seconds` | Requests by controller, action and status code |
+
+A wrong password at the IDIR or BCeID sign-in page never reaches the API, so it isn't counted.
+
+To find out why a dependency is failing, search the API logs for `Health check <name>`.

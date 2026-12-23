@@ -1,3 +1,4 @@
+using HetsApi.Observability;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,7 @@ namespace HetsApi.HealthChecks
 
     /// <summary>
     /// Runs the component checks at most once per <see cref="CacheDuration"/>, however often the public endpoint is called,
-    /// so callers can't use it to flood the database or SSO.
+    /// so callers can't use it to flood the database or SSO. Each run also updates the dependency metrics.
     /// </summary>
     public class ComponentHealthReporter
     {
@@ -21,7 +22,7 @@ namespace HetsApi.HealthChecks
         public const string Degraded = "degraded";
         public const string Outage = "outage";
 
-        public static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(30);
+        public static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(1);
 
         private readonly HealthCheckService _healthChecks;
         private readonly TimeProvider _timeProvider;
@@ -49,9 +50,12 @@ namespace HetsApi.HealthChecks
                 var report = await _healthChecks.CheckHealthAsync(
                     check => check.Tags.Contains(HealthCheckDefaults.Component), CancellationToken.None);
 
+                var checkedAt = _timeProvider.GetUtcNow();
+                AppMetrics.RecordDependencies(report, checkedAt);
+
                 return _latest = new ComponentHealthReport(
                     GetOverallStatus(report),
-                    _timeProvider.GetUtcNow(),
+                    checkedAt,
                     report.Entries.Select(x => new ComponentHealth(x.Key, GetStatus(x.Value.Status))).ToArray());
             }
             finally

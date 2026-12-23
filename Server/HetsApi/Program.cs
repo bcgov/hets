@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Logging;
 using HetsApi.HealthChecks;
 using HetsApi.Middlewares;
+using HetsApi.Observability;
+using Prometheus;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -178,10 +180,13 @@ try
     });
 
     builder.Services.AddHetsHealthChecks(connectionString, builder.Configuration["JWT:Authority"]);
+    builder.Services.AddHetsMetrics(builder.Configuration);
 
     var app = builder.Build();
 
     // Use services here
+    app.UseHttpMetrics(); // outside the exception handlers, or a request that throws is counted as a 200
+
     if (app.Environment.IsDevelopment())
     {
         app.UseDeveloperExceptionPage();
