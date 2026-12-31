@@ -1,5 +1,6 @@
 ﻿using HetsApi.Extensions;
 using HetsApi.Helpers;
+using HetsApi.Observability;
 using HetsData.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
@@ -46,6 +47,8 @@ namespace HetsApi.Authentication
 
             //problem.Extensions.Add("traceId", context.HttpContext.TraceIdentifier);
 
+            AppMetrics.RecordSignInFailure(SignInFailureReasons.FromException(context.Exception));
+
             if (context.Exception != null)
             {
                 _logger.LogError(context.Exception.ToString());
@@ -71,20 +74,20 @@ namespace HetsApi.Authentication
                 var idirUserResult = AuthenticateIdirUser(context, username, userGuid, userSettings);
                 if (!idirUserResult.success)
                 {
-                    context.Fail(idirUserResult.message);
+                    Reject(context, idirUserResult.message, SignInFailureReasons.UnknownUser);
                     return;
                 }
             }
             else
             {
-                context.Fail(Constants.InvalidDirectory);
+                Reject(context, Constants.InvalidDirectory, SignInFailureReasons.InvalidToken);
                 return;
             }
 
             var addClaimResult = AddClaimsFromUserInfo(context.Principal, userSettings);
             if (!addClaimResult.success)
             {
-                context.Fail(addClaimResult.message);
+                Reject(context, addClaimResult.message, SignInFailureReasons.UnknownUser);
                 return;
             }
 
@@ -92,6 +95,13 @@ namespace HetsApi.Authentication
             _dbContext.DirectoryName = directory;
             _dbContext.SmUserGuid = userGuid;
             _dbContext.SmBusinessGuid = userSettings.SiteMinderBusinessGuid;
+        }
+
+        // AuthenticationFailed isn't called for these, only for exceptions
+        private static void Reject(TokenValidatedContext context, string message, string reason)
+        {
+            AppMetrics.RecordSignInFailure(reason);
+            context.Fail(message);
         }
 
         private (bool success, string message) AuthenticateIdirUser(TokenValidatedContext context, string username, string userGuid, UserSettings userSettings)

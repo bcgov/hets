@@ -79,6 +79,10 @@ test "$(docker exec "$app" id -u)" = 1001230000
 expected_commit="$(docker exec "$app" printenv OPENSHIFT_BUILD_COMMIT)"
 test -n "$expected_commit"
 if [[ "$component" == api ]]; then
+  curl --fail --silent "$address/health/live" > /dev/null
+  curl --fail --silent "$address/health/ready" > /dev/null
+  test "$(curl --fail --silent "$address/health/components" \
+    | jq -r '.components[] | select(.name == "database") | .status')" = operational
   test "$(curl --fail --silent "$address/api/server/version" | jq -r .commit)" = "$expected_commit"
 else
   curl --fail --silent "$address/owners/123" | grep -q '<div id="root">'
@@ -98,6 +102,9 @@ assert.ok(info.includes('id="buildtime" data-buildtime="'));
 assert.ok(info.includes('id="commit">' + process.argv[3]));
 JS
   test "$(curl --fail --silent "$address/api/ping")" = /api/ping
+  test "$(curl --fail --silent "$address/health/ready")" = /health/ready
+  test "$(curl --fail --silent "$address/health/components")" = /health/components
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$address/health/other")" = 404
   test "$(curl --fail --silent "$address/swagger/v1/swagger.json")" = /swagger/v1/swagger.json
 fi
 echo "$component: health and runtime checks passed with arbitrary UID 1001230000."

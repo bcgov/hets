@@ -73,10 +73,27 @@ http {
 
         client_max_body_size 5M;
 
+        # For this pod's own probes. It says nothing about the API; monitors must use /health/ready.
         location = /healthz {
             access_log off;
             default_type text/plain;
             return 200 'ok';
+        }
+
+        # API health for external monitoring, with short timeouts, unlike /api/.
+        location ~ ^/health/(ready|components)$ {
+            proxy_connect_timeout 5;
+            proxy_read_timeout 15;
+
+            proxy_set_header HOST $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_pass http://hets-api${HETS_DEPLOY_SUFFIX}:8080;
+        }
+
+        # Without this, the fallback below answers with index.html and a 200, so a monitor would always see a healthy app.
+        location /health/ {
+            return 404;
         }
 
         location /api/ {

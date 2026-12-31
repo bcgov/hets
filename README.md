@@ -45,6 +45,10 @@ Refer to [this document](openshift/README.md) for OpenShift Deployment and Pipel
 - Create a local postgres database that you will use for development purposes
 - Edit the appsetting.json and set the ConnectionStrings for your HETS DB
 
+**Monitoring**
+
+See [Health endpoints](docs/health-endpoints.md) for the probe, uptime monitoring and status page URLs.
+
 **Viewing the Database**
 
 This application utilizes the [SchemaSpy](https://github.com/bcgov/SchemaSpy) OpenShift image to provide an easy way for stakeholders to view the database schema. The SchemaSpy component is a self contained schema viewer application that can be rapidly deployed to analyze the database structure and provide a website to review details of the database.
