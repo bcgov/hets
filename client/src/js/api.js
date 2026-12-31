@@ -3,6 +3,7 @@ import * as Constant from './constants';
 import * as History from './history';
 import * as Log from './history';
 
+import { printReport } from './utils/printReport';
 import { ApiRequest } from './utils/http';
 import { lastFirstName, firstLastName, concat } from './utils/string';
 import { daysAgo, sortableDateTime, today } from './utils/date';
@@ -649,15 +650,8 @@ export const cloneEquipmentRentalAgreement = (data) => async (dispatch) => {
   return response;
 };
 
-export const equipmentSeniorityListDoc = (localAreas, types, counterCopy) => async (dispatch) => {
-  const params = { localareas: localAreas, types: types };
-  if (counterCopy) {
-    params.counterCopy = counterCopy;
-  }
-
-  return await dispatch(new ApiRequest('/equipment/seniorityListDoc')
-    .get(params, { responseType: Constant.RESPONSE_TYPE_BLOB }));
-};
+export const printEquipmentSeniorityList = (localAreas, types, counterCopy) =>
+  printReport('/equipment/seniorityListDoc', { query: { localAreas, types, counterCopy } });
 
 ////////////////////
 // Physical Attachments
@@ -1011,17 +1005,9 @@ export const changeOwnerStatus = (status) => async (dispatch) => {
   return response;
 };
 
-export const getStatusLettersDoc = (params) => async (dispatch) => {
-  return await dispatch(new ApiRequest('/owners/verificationDoc').post(params, {
-    responseType: Constant.RESPONSE_TYPE_BLOB,
-  }));
-};
+export const printStatusLetters = (filters) => printReport('/owners/verificationDoc', { body: filters });
 
-export const getMailingLabelsDoc = (params) => async (dispatch) => {
-  return await dispatch(new ApiRequest('/owners/mailingLabelsDoc').post(params, {
-    responseType: Constant.RESPONSE_TYPE_BLOB,
-  }));
-};
+export const printMailingLabels = (filters) => printReport('/owners/mailingLabelsDoc', { body: filters });
 
 export const transferEquipment = (donorOwnerId, recipientOwnerId, equipment, includeSeniority) => async (dispatch) => {
   const response = await dispatch(
@@ -1794,16 +1780,7 @@ export const cancelRentalRequest = (rentalRequestId) => async (dispatch) => {
   dispatch(getEquipmentHires());
 };
 
-export const rentalRequestSeniorityList = (rentalRequestId, counterCopy) => async (dispatch) => {
-  const params = {};
-  if (counterCopy) {
-    params.counterCopy = counterCopy;
-  }
-
-  return await dispatch(
-    new ApiRequest(`/rentalrequests/${rentalRequestId}/senioritylist`)
-      .get(params, { responseType: Constant.RESPONSE_TYPE_BLOB }));
-};
+export const printRentalRequestSeniorityList = (id) => printReport(`/rentalrequests/${id}/senioritylist`);
 
 ////////////////////
 // Rental Request Rotation List
@@ -2177,9 +2154,7 @@ export const releaseRentalAgreement = (rentalAgreementId) => async (dispatch) =>
   return await dispatch(new ApiRequest(`/rentalagreements/${rentalAgreementId}/release`).post());
 };
 
-export const generateRentalAgreementDocument = (rentalAgreementId) => async (dispatch) => {
-  return await dispatch(new ApiRequest(`/rentalagreements/${rentalAgreementId}/doc`).getBlob());
-};
+export const printRentalAgreement = (id) => printReport(`/rentalagreements/${id}/doc`);
 
 export const searchAitReport = (params) => async (dispatch) => {
   dispatch({ type: Action.AIT_REPORT_REQUEST });

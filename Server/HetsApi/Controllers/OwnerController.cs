@@ -51,7 +51,7 @@ namespace HetsApi.Controllers
     /// </summary>
     [Route("api/owners")]
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-    public class OwnerController : ControllerBase
+    public class OwnerController : Controller
     {
         private readonly DbAppContext _context;
         private readonly IConfiguration _configuration;
@@ -660,7 +660,7 @@ namespace HetsApi.Controllers
         [HttpPost]
         [Route("verificationDoc")]
         [RequiresPermission(HetPermission.Login)]
-        public virtual IActionResult OwnersIdVerificationPost([FromBody]ReportParameters parameters)
+        public virtual IActionResult OwnersIdVerificationPost([FromBody]ReportParameters parameters, [FromQuery] bool print = false)
         {
             // get initial results - must be limited to user's district
             int? districtId = UserAccountHelper.GetUsersDistrictId(_context);
@@ -677,6 +677,11 @@ namespace HetsApi.Controllers
             // get owner report data
             OwnerVerificationReportModel reportModel 
                 = _ownerRepo.GetOwnerVerificationLetterData(parameters.LocalAreas, parameters.Owners, statusId, ownerStatusId, districtId);
+
+            if (print)
+            {
+                return View("~/Views/Reports/StatusLetters.cshtml", reportModel);
+            }
 
             // convert to open xml document
             string documentName = $"OwnerVerification-{DateUtils.GetPacificNow():yyyy-MM-dd}.docx";
@@ -887,7 +892,7 @@ namespace HetsApi.Controllers
         [HttpPost]
         [Route("mailingLabelsDoc")]
         [RequiresPermission(HetPermission.Login)]
-        public virtual IActionResult OwnersIdMailingLabelsDocPost([FromBody]ReportParameters parameters)
+        public virtual IActionResult OwnersIdMailingLabelsDocPost([FromBody]ReportParameters parameters, [FromQuery] bool print = false)
         {
             _logger.LogInformation("Owner Mailing Labels");
 
@@ -918,6 +923,11 @@ namespace HetsApi.Controllers
             {
                 return new NotFoundObjectResult(
                     new HetsResponse("HETS-01", ErrorViewModel.GetDescription("HETS-01", _configuration)));
+            }
+
+            if (print)
+            {
+                return View("~/Views/Reports/MailingLabels.cshtml", owners);
             }
 
             var fileName = $"MailingLabels-{DateUtils.GetPacificNow():yyyy-MM-dd-H-mm}.docx";

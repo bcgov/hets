@@ -3,16 +3,12 @@ import React from 'react';
 import { connect } from 'react-redux';
 import { Row, Col, ButtonToolbar, Button } from 'react-bootstrap';
 import _ from 'lodash';
-import { saveAs } from 'file-saver';
 
 import * as Api from '../api';
-import * as Constant from '../constants';
 
 import PageHeader from '../components/ui/PageHeader.jsx';
 import SearchBar from '../components/ui/SearchBar.jsx';
 import MultiDropdown from '../components/MultiDropdown.jsx';
-
-import { formatDateTimeUTCToLocal } from '../utils/date';
 
 class StatusLetters extends React.Component {
   static propTypes = {
@@ -41,31 +37,11 @@ class StatusLetters extends React.Component {
     });
   };
 
-  getStatusLetters = async () => {
-    const filename = 'StatusLetters-' + formatDateTimeUTCToLocal(new Date(), Constant.DATE_TIME_FILENAME) + '.docx';
-    try {
-      const res = await this.props.dispatch(Api.getStatusLettersDoc({
-        localAreas: this.state.localAreaIds,
-        owners: this.state.ownerIds,
-      }));
-      saveAs(res, filename);
-    } catch(error) {
-      console.log(error);
-    }
-  };
+  getStatusLetters = () => this.props.dispatch(Api.printStatusLetters(this.reportFilters()));
 
-  getMailingLabel = async () => {
-    const filename = 'MailingLabels-' + formatDateTimeUTCToLocal(new Date(), Constant.DATE_TIME_FILENAME) + '.docx';
-    try {
-      const res = await this.props.dispatch(Api.getMailingLabelsDoc({
-        localAreas: this.state.localAreaIds,
-        owners: this.state.ownerIds,
-      }));
-      saveAs(res, filename);
-    } catch(error) {
-      console.log(error);
-    }
-  };
+  getMailingLabel = () => this.props.dispatch(Api.printMailingLabels(this.reportFilters()));
+
+  reportFilters = () => ({ localAreas: this.state.localAreaIds, owners: this.state.ownerIds });
 
   matchesLocalAreaFilter = (localAreaId) => {
     if (this.state.localAreaIds.length === 0) {

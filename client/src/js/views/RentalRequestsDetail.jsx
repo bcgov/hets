@@ -6,7 +6,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
 import _ from 'lodash';
 import Dayjs from '../utils/dayjs';
-import { saveAs } from 'file-saver';
 
 import HireOfferEditDialog from './dialogs/HireOfferEditDialog.jsx';
 import RentalRequestsEditDialog from './dialogs/RentalRequestsEditDialog.jsx';
@@ -30,7 +29,7 @@ import ReturnButton from '../components/ReturnButton.jsx';
 import SubHeader from '../components/ui/SubHeader.jsx';
 import Watermark from '../components/Watermark.jsx';
 
-import { formatDateTime, formatDateTimeUTCToLocal } from '../utils/date';
+import { formatDateTime } from '../utils/date';
 import { concat } from '../utils/string';
 import PrintButton from '../components/PrintButton.jsx';
 import { activeRentalRequestSelector } from '../selectors/ui-selectors.js';
@@ -182,15 +181,7 @@ class RentalRequestsDetail extends React.Component {
     }
   };
 
-  printSeniorityList = async () => {
-    const filename = 'SeniorityList-' + formatDateTimeUTCToLocal(new Date(), Constant.DATE_TIME_FILENAME) + '.docx';
-    try {
-      const res = await this.props.dispatch(Api.rentalRequestSeniorityList(this.props.rentalRequest.id));
-      saveAs(res, filename);
-    } catch(error) {
-      console.log(error);
-    }
-  };
+  printSeniorityList = () => this.props.dispatch(Api.printRentalRequestSeniorityList(this.props.rentalRequest.id));
 
   addRequest = () => {};
 

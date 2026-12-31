@@ -1,0 +1,46 @@
+@model (HetsData.Helpers.SeniorityListReportViewModel Report, bool CounterCopy)
+@{
+    Layout = "~/Views/Reports/_Layout.cshtml";
+    ViewData["Title"] = Model.CounterCopy ? "Seniority List (Counter Copy)" : "Seniority List";
+}
+@section Styles {
+    <style>
+        @@page { size: letter landscape; }
+        table { font-size: 8pt; }
+        .new-block td { border-top: 2pt solid; }
+    </style>
+}
+@if (Model.Report.SeniorityListRecords.Count == 0)
+{
+    <p>No equipment matches the selected filters.</p>
+}
+@foreach (var group in Model.Report.SeniorityListRecords)
+{
+    string block = null;
+    <section>
+        <h1>Seniority List @Model.Report.SeniorityListType</h1>
+        <p>ORCS: @Model.Report.Classification<br>Generated On: @Model.Report.GeneratedOn</p>
+        <h2>@group.DistrictName &nbsp; Local Area: @group.LocalAreaName &nbsp; Equipment Type: @group.DistrictEquipmentTypeName</h2>
+        <table>
+            <thead><tr>
+                <th>Block</th><th>Equip ID</th>
+                @if (!Model.CounterCopy) { <th>Working Now</th><th>Last Called</th> }
+                <th>Company Name</th><th>Year/Make/Model/Size</th><th>YTD</th>
+                <th>@group.YearMinus1</th><th>@group.YearMinus2</th><th>@group.YearMinus3</th><th>Yrs Reg</th><th>Seniority</th>
+            </tr></thead>
+            <tbody>
+            @foreach (var item in group.SeniorityList)
+            {
+                <tr class="@(block != item.Block ? "new-block" : "")">
+                    <td>@item.Block</td><td>@item.EquipmentCode</td>
+                    @if (!Model.CounterCopy) { <td>@item.IsHired</td><td>@item.LastCalled</td> }
+                    <td class="lines">@item.OwnerName</td><td>@item.YearMakeModelSize</td><td>@item.YtdHours</td>
+                    <td>@item.HoursYearMinus1</td><td>@item.HoursYearMinus2</td><td>@item.HoursYearMinus3</td>
+                    <td>@item.YearsRegistered</td><td>@item.Seniority</td>
+                </tr>
+                block = item.Block;
+            }
+            </tbody>
+        </table>
+    </section>
+}

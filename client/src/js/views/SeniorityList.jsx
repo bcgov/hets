@@ -3,16 +3,12 @@ import React from 'react';
 import { connect } from 'react-redux';
 import { Row, Col, ButtonToolbar, Button } from 'react-bootstrap';
 import _ from 'lodash';
-import { saveAs } from 'file-saver';
 
 import * as Api from '../api';
-import * as Constant from '../constants';
 
 import PageHeader from '../components/ui/PageHeader.jsx';
 import SearchBar from '../components/ui/SearchBar.jsx';
 import MultiDropdown from '../components/MultiDropdown.jsx';
-
-import { formatDateTimeUTCToLocal } from '../utils/date';
 
 class SeniorityList extends React.Component {
   static propTypes = {
@@ -60,22 +56,9 @@ class SeniorityList extends React.Component {
       .value();
   };
 
-  getRotationList = async (counterCopy) => {
-    const filename =
-      'SeniorityList-' +
-      formatDateTimeUTCToLocal(new Date(), Constant.DATE_TIME_FILENAME) +
-      (counterCopy ? '-(CounterCopy)' : '') +
-      '.docx';
-
-    try {
-      const res = await this.props.dispatch(
-        Api.equipmentSeniorityListDoc(this.state.selectedLocalAreaIds, this.state.selectedEquipmentTypeIds, counterCopy));
-
-      saveAs(res, filename);
-    } catch(error) {
-      console.log(error);
-    }
-  };
+  getRotationList = (counterCopy) => this.props.dispatch(
+    Api.printEquipmentSeniorityList(this.state.selectedLocalAreaIds, this.state.selectedEquipmentTypeIds, counterCopy)
+  );
 
   render() {
     var localAreas = _.chain(this.props.localAreas).sortBy('name').value();

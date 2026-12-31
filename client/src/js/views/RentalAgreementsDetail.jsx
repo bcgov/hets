@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { Row, Col, Table, Alert, Button, Badge, ButtonGroup } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import _ from 'lodash';
-import { saveAs } from 'file-saver';
 
 import EquipmentRentalRatesEditDialog from './dialogs/EquipmentRentalRatesEditDialog.jsx';
 import RentalAgreementsEditDialog from './dialogs/RentalAgreementsEditDialog.jsx';
@@ -29,7 +28,7 @@ import Authorize from '../components/Authorize.jsx';
 
 import { activeRentalAgreementSelector } from '../selectors/ui-selectors';
 
-import { formatDateTime, formatDateTimeUTCToLocal } from '../utils/date';
+import { formatDateTime } from '../utils/date';
 import { formatCurrency } from '../utils/string';
 
 class RentalAgreementsDetail extends React.Component {
@@ -159,13 +158,7 @@ class RentalAgreementsDetail extends React.Component {
     this.setState({ showOvertimeNotesDialog: false });
   };
 
-  generateRentalAgreementDocument = async () => {
-    const dispatch = this.props.dispatch;
-    const fname = `rental-agreement-${formatDateTimeUTCToLocal(new Date(), Constant.DATE_TIME_FILENAME)}`;
-
-    const res = await dispatch(Api.generateRentalAgreementDocument(this.props.match.params.rentalAgreementId));
-    saveAs(res.response, fname);
-  };
+  printRentalAgreement = () => this.props.dispatch(Api.printRentalAgreement(this.props.match.params.rentalAgreementId));
 
   openCloneDialog = () => {
     this.setState({ showCloneDialog: true });
@@ -186,7 +179,7 @@ class RentalAgreementsDetail extends React.Component {
             Copy Other Rental Agreement
           </Button>
         </Authorize>
-        <Button className="btn-custom" title="Print PDF" onClick={this.generateRentalAgreementDocument}>
+        <Button className="btn-custom" title="Print PDF" onClick={this.printRentalAgreement}>
           <FontAwesomeIcon icon="print" />
         </Button>
         <ReturnButton />

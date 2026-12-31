@@ -26,7 +26,7 @@ namespace HetsApi.Controllers
     /// </summary>
     [Route("/api/rentalAgreements")]
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-    public class RentalAgreementController : ControllerBase
+    public class RentalAgreementController : Controller
     {
         private readonly DbAppContext _context;
         private readonly IConfiguration _configuration;
@@ -334,7 +334,7 @@ namespace HetsApi.Controllers
         [HttpGet]
         [Route("{id}/doc")]
         [RequiresPermission(HetPermission.Login)]
-        public virtual IActionResult RentalAgreementsIdDocGet([FromRoute] int id)
+        public virtual IActionResult RentalAgreementsIdDocGet([FromRoute] int id, [FromQuery] bool print = false)
         {
             // get user info - agreement city
             CurrentUserDto user = UserAccountHelper.GetUser(_context, _httpContext);
@@ -365,6 +365,11 @@ namespace HetsApi.Controllers
             // construct the view model
             RentalAgreementDocViewModel reportModel = _rentalAgreementRepo
                 .GetRentalAgreementReportModel(_mapper.Map<RentalAgreementDto>(rentalAgreement), agreementCity);
+
+            if (print)
+            {
+                return View("~/Views/Reports/RentalAgreement.cshtml", reportModel);
+            }
 
             string ownerName = rentalAgreement.Equipment?.Owner?.OrganizationName?.Trim().ToLower();
             ownerName = CleanName(ownerName);

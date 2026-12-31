@@ -25,7 +25,7 @@ namespace HetsApi.Controllers
     /// </summary>
     [Route("api/rentalRequests")]
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-    public class RentalRequestController : ControllerBase
+    public class RentalRequestController : Controller
     {
         private readonly DbAppContext _context;
         private readonly IConfiguration _configuration;
@@ -1141,7 +1141,7 @@ namespace HetsApi.Controllers
         [HttpGet]
         [Route("{id}/senioritylist")]
         [RequiresPermission(HetPermission.Login)]
-        public virtual IActionResult GetSeniorityList(int id, bool counterCopy = false)
+        public virtual IActionResult GetSeniorityList(int id, bool counterCopy = false, [FromQuery] bool print = false)
         {
             var request = _context.HetRentalRequests
                 .AsNoTracking()
@@ -1204,6 +1204,11 @@ namespace HetsApi.Controllers
                 .OrderBy(x => x.Block)
                 .ThenByDescending(x => Convert.ToDecimal(x.Seniority))
                 .ToList();
+            if (print)
+            {
+                return View("~/Views/Reports/SeniorityList.cshtml", (seniorityList, counterCopy));
+            }
+
             string documentName = $"SeniorityList-{DateUtils.GetPacificNow():yyyy-MM-dd}{(counterCopy ? "-(CounterCopy)" : "")}.docx";
             byte[] document = SeniorityList.GetSeniorityList(seniorityList, documentName, counterCopy, (errMessage, ex) => {
                 _logger.LogError(errMessage);

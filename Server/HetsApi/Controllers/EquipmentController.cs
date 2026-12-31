@@ -29,7 +29,7 @@ namespace HetsApi.Controllers
     /// </summary>
     [Route("api/equipment")]
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-    public class EquipmentController : ControllerBase
+    public class EquipmentController : Controller
     {
         private readonly DbAppContext _context;
         private readonly IConfiguration _configuration;
@@ -1394,7 +1394,7 @@ namespace HetsApi.Controllers
         public virtual IActionResult EquipmentSeniorityListDocGet(
             [FromQuery]string localAreas, 
             [FromQuery]string types, 
-            [FromQuery]bool counterCopy = false)
+            [FromQuery]bool counterCopy = false, [FromQuery] bool print = false)
         {
             int?[] localAreasArray = ArrayHelper.ParseIntArray(localAreas);
             int?[] typesArray = ArrayHelper.ParseIntArray(types);
@@ -1529,6 +1529,11 @@ namespace HetsApi.Controllers
             seniorityList.Classification = $"23010-22/{(fiscalYear - 1).ToString().Substring(2, 2)}-{fiscalYear.ToString().Substring(2, 2)}";
             seniorityList.GeneratedOn = $"{DateUtils.ConvertUtcToPacificTime(DateTime.UtcNow):dd-MM-yyyy H:mm:ss}";
             seniorityList.SeniorityListType = GetSeniorityListType(counterCopy);
+
+            if (print)
+            {
+                return View("~/Views/Reports/SeniorityList.cshtml", (seniorityList, counterCopy));
+            }
 
             // convert to open xml document
             string documentName = GetDocumentName(counterCopy);

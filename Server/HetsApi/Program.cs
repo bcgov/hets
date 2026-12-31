@@ -93,7 +93,7 @@ try
     builder.Services.AddScoped<IAnnualRollover, AnnualRollover>();
 
     builder.Services
-        .AddControllers(options =>
+        .AddControllersWithViews(options =>
         {
             var policy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
